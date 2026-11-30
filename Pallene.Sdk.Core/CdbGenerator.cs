@@ -1,4 +1,5 @@
-﻿using System.Diagnostics.CodeAnalysis;
+﻿using System.Buffers.Binary;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Pallene.Sdk.Core
 {
@@ -8,8 +9,9 @@ namespace Pallene.Sdk.Core
         public static CommandDescriptorBlock Blank(bool immed, byte blankingType, int startAddress)
         {
             CommandDescriptorBlock CDB = new(12, 0xA1);
-            BitConverter.GetBytes(startAddress)
-                .CopyTo(CDB, 2);
+            byte[] sAddressBuf = new byte[sizeof(int)];
+            BinaryPrimitives.WriteInt32LittleEndian(sAddressBuf, startAddress);
+            sAddressBuf.CopyTo(CDB, 2);
             CDB[1, 4] = immed;
             CDB[1].SetBits(3, (byte)blankingType, 0);
             return CDB;
