@@ -22,8 +22,9 @@ namespace Pallene.Sdk.Core
             CommandDescriptorBlock CDB = new(10, 0x5B);
             CDB[1,0] = immed;
             CDB[2].SetBits(0, closeFunction, 3);
-            BitConverter.GetBytes(logicalTrackNo)
-                .CopyTo(CDB, 3);
+            byte[] trackNoBuf = new byte[sizeof(ushort)];
+            BinaryPrimitives.WriteUInt16LittleEndian(trackNoBuf, logicalTrackNo);
+            trackNoBuf.CopyTo(CDB, 4);
             return CDB;
         }
         
