@@ -1,4 +1,5 @@
-﻿using System.Runtime.InteropServices;
+﻿using System.Buffers.Binary;
+using System.Runtime.InteropServices;
 
 namespace Pallene.Sdk.Core
 {
@@ -10,12 +11,14 @@ namespace Pallene.Sdk.Core
 
         public Int24() { }
 
-        public Int24(int input) { 
-            bytes = BitConverter.GetBytes(input).Skip(1).ToArray();
+        public Int24(int input) {
+            byte[] converted = new byte[4];
+            BinaryPrimitives.WriteInt32LittleEndian(converted, input);
+            bytes = converted.Skip(1).ToArray();
             bytes[0] = (byte)(
                 (input > 0).ToByte() << 7 +
                 (bytes[0] & 0b01111111)
-                ); 
+                );
         }
 
         public static implicit operator byte[](Int24 input) => input.bytes;
@@ -24,9 +27,11 @@ namespace Pallene.Sdk.Core
 
         public static explicit operator int(Int24 input)
         {
-            byte[] padded = new byte[4];
-            input.bytes.CopyTo(padded, 1);
-            return BitConverter.ToInt32(padded);
+            byte[] padded = [0, ..input.bytes];
+            byte sign = (byte)(padded[1] & 0b1000_000);
+            padded[1] &= 0b0111_1111;
+            padded[0] = sign;
+            return BinaryPrimitives.ReadInt32LittleEndian(padded);
         }
     }
 
