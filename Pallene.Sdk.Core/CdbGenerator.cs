@@ -80,8 +80,9 @@ namespace Pallene.Sdk.Core
             CommandDescriptorBlock CDB = new(10, 0x4A);
             CDB[1, 0] = polled;
             CDB[4] = (byte)notificationClassRequest;
-            BitConverter.GetBytes(allocationLength)
-                .CopyTo(CDB, 7);
+            byte[] allocLenBuf = new byte[sizeof(ushort)];
+            BinaryPrimitives.WriteUInt16LittleEndian(allocLenBuf, allocationLength);
+            allocLenBuf.CopyTo(CDB, 7);
             return CDB;
         }
     }
