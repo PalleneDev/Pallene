@@ -9,7 +9,7 @@ namespace Pallene.Sdk.Core
         [MarshalAs(UnmanagedType.ByValArray, SizeConst = 3)]
         private byte[] bytes = new byte[3];
 
-        public Int24() { }
+        public Int24(): this(0) { }
 
         public Int24(int input) {
             byte[] converted = new byte[4];

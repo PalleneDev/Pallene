@@ -1,4 +1,4 @@
-﻿using System.Diagnostics.CodeAnalysis;
+﻿using System.Buffers.Binary;
 
 namespace Pallene.Sdk.Core
 {
@@ -8,8 +8,9 @@ namespace Pallene.Sdk.Core
         public static CommandDescriptorBlock Blank(bool immed, byte blankingType, int startAddress)
         {
             CommandDescriptorBlock CDB = new(12, 0xA1);
-            BitConverter.GetBytes(startAddress)
-                .CopyTo(CDB, 2);
+            byte[] sAddressBuf = new byte[sizeof(int)];
+            BinaryPrimitives.WriteInt32LittleEndian(sAddressBuf, startAddress);
+            sAddressBuf.CopyTo(CDB, 2);
             CDB[1, 4] = immed;
             CDB[1].SetBits(3, (byte)blankingType, 0);
             return CDB;
@@ -20,8 +21,9 @@ namespace Pallene.Sdk.Core
             CommandDescriptorBlock CDB = new(10, 0x5B);
             CDB[1,0] = immed;
             CDB[2].SetBits(0, closeFunction, 3);
-            BitConverter.GetBytes(logicalTrackNo)
-                .CopyTo(CDB, 3);
+            byte[] trackNoBuf = new byte[sizeof(ushort)];
+            BinaryPrimitives.WriteUInt16LittleEndian(trackNoBuf, logicalTrackNo);
+            trackNoBuf.CopyTo(CDB, 4);
             return CDB;
         }
         
@@ -43,10 +45,12 @@ namespace Pallene.Sdk.Core
         {
             CommandDescriptorBlock CDB = new(10, 0x46);
             CDB[1].SetBits(0, rt, 2);
-            BitConverter.GetBytes(startingFeatureNumber)
-                .CopyTo(CDB, 2);
-            BitConverter.GetBytes(allocationLength)
-                .CopyTo(CDB, 7);
+            byte[] sfnBuf = new byte[sizeof(ushort)];
+            BinaryPrimitives.WriteUInt16LittleEndian(sfnBuf, startingFeatureNumber);
+            sfnBuf.CopyTo(CDB, 2);
+            byte[] allocLenBuf = new byte[sizeof(ushort)];
+            BinaryPrimitives.WriteUInt16LittleEndian(allocLenBuf, allocationLength);
+            allocLenBuf.CopyTo(CDB, 7);
             return CDB;
         }
 
@@ -75,8 +79,9 @@ namespace Pallene.Sdk.Core
             CommandDescriptorBlock CDB = new(10, 0x4A);
             CDB[1, 0] = polled;
             CDB[4] = (byte)notificationClassRequest;
-            BitConverter.GetBytes(allocationLength)
-                .CopyTo(CDB, 7);
+            byte[] allocLenBuf = new byte[sizeof(ushort)];
+            BinaryPrimitives.WriteUInt16LittleEndian(allocLenBuf, allocationLength);
+            allocLenBuf.CopyTo(CDB, 7);
             return CDB;
         }
 
