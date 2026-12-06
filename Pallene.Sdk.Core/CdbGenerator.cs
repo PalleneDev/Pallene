@@ -46,10 +46,12 @@ namespace Pallene.Sdk.Core
         {
             CommandDescriptorBlock CDB = new(10, 0x46);
             CDB[1].SetBits(0, rt, 2);
-            BitConverter.GetBytes(startingFeatureNumber)
-                .CopyTo(CDB, 2);
-            BitConverter.GetBytes(allocationLength)
-                .CopyTo(CDB, 7);
+            byte[] sfnBuf = new byte[sizeof(ushort)];
+            BinaryPrimitives.WriteUInt16LittleEndian(sfnBuf, startingFeatureNumber);
+            sfnBuf.CopyTo(CDB, 2);
+            byte[] allocLenBuf = new byte[sizeof(ushort)];
+            BinaryPrimitives.WriteUInt16LittleEndian(allocLenBuf, allocationLength);
+            allocLenBuf.CopyTo(CDB, 7);
             return CDB;
         }
 
